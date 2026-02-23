@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Register</title>
+
+<style>
+body{
+    margin:0;
+    min-height:100vh;
+    background:#f2f2f2;
+    font-family:Verdana, Geneva, Tahoma, sans-serif;
+}
+
+#cont{
+    background:antiquewhite;
+    width:320px;
+    padding:30px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+    margin:80px auto;
+}
+
+h1{
+    text-align:center;
+}
+
+label{
+    display:block;
+    margin-top:10px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border-radius:5px;
+    border:1px solid #ccc;
+}
+
+button{
+    width:100%;
+    margin-top:15px;
+    padding:10px;
+    background:#333;
+    color:white;
+    border:none;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+button:hover{
+    background:#555;
+}
+
+#msg{
+    margin-top:10px;
+    text-align:center;
+    font-weight:bold;
+}
+
+#saves,#lists{
+    display:none;
+    width:100%;
+    max-width:900px;
+    margin:30px auto;
+    background:#fff7f0;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+#saves table{
+    width:100%;
+}
+
+#saves td{
+    padding:8px;
+    border:none;
+}
+
+#saves button{
+    background:#007bff;
+}
+
+#saves button:hover{
+    background:#0056b3;
+}
+
+table{
+    border-collapse:collapse;
+    width:100%;
+}
+
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+
+th{
+    background:#333;
+    color:white;
+}
+
+.remove{
+    background:red;
+    color:white;
+    border:none;
+    padding:6px 10px;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+.remove:hover{
+    background:darkred;
+}
+
+@media(max-width:768px){
+    th,td{
+        font-size:12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="cont">
+    <h1>Login</h1>
+
+    <label>Username</label>
+    <input type="text" id="usname" placeholder="Username: lingam">
+
+    <label>Password</label>
+    <input type="password" id="pass" placeholder="password:6707">
+
+    <button onclick="check()">Login</button>
+    <div id="msg"></div>
+</div>
+
+<div id="saves">
+    <h1>Student Register</h1>
+    <table>
+        <tr><td>Roll Number</td></tr>
+        <tr><td><input id="roll"></td></tr>
+
+        <tr><td>Name</td></tr>
+        <tr><td><input id="name"></td></tr>
+
+        <tr><td>Department</td></tr>
+        <tr><td><input id="dep"></td></tr>
+
+        <tr><td>DOB</td></tr>
+        <tr><td><input type="date" id="dob"></td></tr>
+
+        <tr><td>Phone</td></tr>
+        <tr><td><input type="number" id="num"></td></tr>
+
+        <tr><td><button onclick="save()">Add</button></td></tr>
+    </table>
+</div>
+
+<div id="lists">
+    <h1>Student List</h1>
+    <table id="store">
+        <tr>
+            <th>Roll</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>DOB</th>
+            <th>Phone</th>
+            <th>Action</th>
+        </tr>
+    </table>
+</div>
+
+<script>
+function check(){
+    let u=document.getElementById("usname").value;
+    let p=document.getElementById("pass").value;
+    let msg=document.getElementById("msg");
+
+    if(u==="lingam" && p==="6707"){
+        msg.style.color="green";
+        msg.innerHTML="Login Successful";
+        document.getElementById("cont").style.display="none";
+        document.getElementById("saves").style.display="block";
+        document.getElementById("lists").style.display="block";
+        loadData();
+    }else{
+        msg.style.color="red";
+        msg.innerHTML="Invalid Login";
+    }
+}
+
+function save(){
+    let a=document.getElementById("roll");
+    let b=document.getElementById("name");
+    let c=document.getElementById("dep");
+    let d=document.getElementById("dob");
+    let e=document.getElementById("num");
+
+    if(a.value==""||b.value==""||c.value==""||d.value==""||e.value==""){
+        alert("Fill all fields");
+        return;
+    }
+
+    let data=JSON.parse(localStorage.getItem("students"))||[];
+
+    data.push({
+        roll:a.value,
+        name:b.value,
+        dep:c.value,
+        dob:d.value,
+        num:e.value
+    });
+
+    localStorage.setItem("students",JSON.stringify(data));
+    addRow(a.value,b.value,c.value,d.value,e.value,data.length-1);
+
+    a.value=b.value=c.value=d.value=e.value="";
+}
+
+function addRow(r,n,dp,dob,p,i){
+    let t=document.getElementById("store");
+    let tr=document.createElement("tr");
+
+    tr.innerHTML=
+    "<td>"+r+"</td>"+
+    "<td>"+n+"</td>"+
+    "<td>"+dp+"</td>"+
+    "<td>"+dob+"</td>"+
+    "<td>"+p+"</td>"+
+    "<td><button class='remove' onclick='removeRow("+i+")'>Remove</button></td>";
+
+    t.appendChild(tr);
+}
+
+function loadData(){
+    let data=JSON.parse(localStorage.getItem("students"))||[];
+    for(let i=0;i<data.length;i++){
+        addRow(data[i].roll,data[i].name,data[i].dep,data[i].dob,data[i].num,i);
+    }
+}
+
+function removeRow(i){
+    let data=JSON.parse(localStorage.getItem("students"));
+    data.splice(i,1);
+    localStorage.setItem("students",JSON.stringify(data));
+    location.reload();
+}
+</script>
+
+</body>
+</html>
